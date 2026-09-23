@@ -1,0 +1,116 @@
+---
+title: Migrating extensions to typed events in 0.9.x
+description: Update custom FOSSBilling modules to use typed Symfony event listeners.
+sidebar:
+  label: Typed events
+  order: 4
+---
+
+The 0.9.x update moves FOSSBilling extension points to PHP event classes. The code that owns an operation dispatches a typed event, and an active module can listen for that class from its `Service` class with Symfony's `#[AsEventListener]` attribute. See the [0.8.x to 0.9.x upgrade overview](/maintenance/updating/0-8-to-0-9/) for the confirmed changes in this release.
+
+{% aside type="caution" %}
+Review custom modules that use static `on...` methods, `Box_Event`, or the Hook module before updating. Those registrations are not discovered by the typed dispatcher. Map each listener to the event class for the operation it handles and update the method signature and payload access.
+{% /aside %}
+
+## Replace a string hook listener
+
+Previously, a Hook registration connected an event name such as `onBeforeAdminOrderCancel` to a static method. The method received a `Box_Event` and read its array-like parameters:
+
+```php
+class Service
+{
+    public static function onBeforeAdminOrderCancel(\Box_Event $event): void
+    {
+        $orderId = (int) $event['id'];
+        // Run logic before this order is canceled.
+    }
+}
+```
+
+Move that behavior to a public instance method on the active module's `Service` class. Type its first parameter as the event class:
+
+```php
+use Box\Mod\Order\Event\BeforeAdminOrderCancelEvent;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+public function beforeAdminOrderCancel(BeforeAdminOrderCancelEvent $event): void
+{
+    $orderId = $event->orderId;
+    // Run logic before this order is canceled.
+}
+```
+
+The corresponding `AfterAdminOrderCancelEvent` runs after the order has been persisted as canceled, including when a payment gateway finalizes a subscription cancellation. Use a separate listener for the after event:
+
+```php
+use Box\Mod\Order\Event\AfterAdminOrderCancelEvent;
+
+#[AsEventListener]
+public function afterAdminOrderCancel(AfterAdminOrderCancelEvent $event): void
+{
+    // Run logic after cancellation has completed.
+}
+```
+
+Listener method names are unrestricted; the typed first parameter selects the event. Methods must be public instance methods on a module `Service` class. Higher `priority` values run first, and listeners can stop propagation using the Symfony event API. Listeners run synchronously as part of dispatch.
+
+## Update payload handling
+
+`Box_Event` exposed an arbitrary parameter array and supported a return value. Typed events define their own payload. Read context from the event's documented properties, and use only setters the event explicitly provides to change operation data.
+
+For example, the old guest ticket flow could return a changed parameter array from `onBeforeClientOpenTicket`. The typed guest event instead exposes specific setters:
+
+```php
+use Box\Mod\Support\Event\BeforeGuestTicketCreateEvent;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+public function customizeGuestTicket(BeforeGuestTicketCreateEvent $event): void
+{
+    $event->setSubject('Support request: ' . $event->getSubject());
+}
+```
+
+`BeforeGuestTicketCreateEvent` has readonly `input` and permits changes only to `status`, `subject`, and `message` through its getters and setters. Admin and authenticated-client ticket creation use `BeforeTicketCreateEvent`, whose `actor`, `clientId`, and `input` are readonly. Returning an array from a listener does not change the operation. If a field has no setter, treat it as read-only.
+
+Event properties intentionally contain only the data needed for that extension point. Before events commonly expose identifiers and allowlisted input; sensitive values such as passwords, reset tokens, payment notification bodies, and credentials are excluded. Do not depend on old array keys or assume the event contains a full model.
+
+## Event map by subsystem
+
+The event classes below live in each module's `Event/` directory. This table highlights common migration targets; inspect the event class for its exact payload and timing.
+
+| Area | Typed event classes and migration notes |
+|------|-----------------------------------------|
+| Cron | `Box\Mod\Cron\Event\BeforeAdminCronRunEvent` and `AfterAdminCronRunEvent` replace the matching cron string hooks. They carry no payload. |
+| Support tickets | `BeforeTicketCreateEvent` covers admin and authenticated-client creation; `BeforeGuestTicketCreateEvent` covers guest creation. `AfterTicketOpenedEvent`, `AfterTicketRepliedEvent`, and `AfterTicketClosedEvent` provide a ticket ID and actor role, combining the old actor-specific after hooks. |
+| Clients, profiles, and staff | `Box\Mod\Client\Event` covers signup, login, password reset, and admin client changes; `Box\Mod\Profile\Event` covers profile and API-key changes; `Box\Mod\Staff\Event` covers admin login, staff account changes, and staff password resets. Payloads use account IDs, request IPs, and allowlisted input rather than credential values. |
+| Cart and orders | `Box\Mod\Cart\Event\BeforeClientCheckoutEvent` carries cart and client IDs plus the request IP. Product-added events carry cart and product IDs. `Box\Mod\Order\Event` has before/after events for order creation, activation, update, renewal, suspension, unsuspension, cancellation, reversal, deletion, and batch operations. |
+| Invoices and transactions | `Box\Mod\Invoice\Event` covers subscription and renewal invoice work, approval, payment, reminders, refunds, debit notes, invoice edits, and transaction create/update/process. Most events expose IDs; before-create and before-update events provide only documented allowlisted data. |
+| Extensions and system settings | `Box\Mod\Extension\Event` covers install, activation, update, deactivation, uninstall, and configuration saves. `Box\Mod\System\Event` covers settings and application updates. Submitted setting names can be exposed while values and credentials remain private. |
+| Other admin and service operations | `Box\Mod\Currency\Event` covers currency deletion; `Box\Mod\Theme\Event` covers theme settings saves; `Box\Mod\Notification\Event` covers notification creation; `Box\Mod\Servicelicense\Event` and `Box\Mod\Servicedomain\Event` cover license resets and nameserver changes. |
+
+### Invoice reminder timing
+
+The old `onAfterAdminInvoiceReminderSent` hook maps to `AfterAdminInvoiceReminderRecordedEvent`. This event fires after `reminded_at` is persisted and the built-in email has been attempted. It exposes the invoice ID; use it for additional notifications. An exception from an observer is logged and does not retry a reminder that has already been recorded.
+
+The payment event `AfterAdminInvoicePaymentReceivedEvent` fires after the payment transaction commits and before invoice item tasks run. It also exposes only the invoice ID.
+
+## Hook module and catch-all removal
+
+The typed dispatcher does not include the Hook module, the `hook_call` API, or the `onEveryEvent` catch-all. Replace each Hook registration with a listener for an explicit event class. A catch-all listener has no direct typed equivalent. If an operation has no suitable event, add a focused typed event at the operation boundary or call the relevant service/API directly.
+
+## Upgrade cleanup and custom files
+
+During update finalization, FOSSBilling runs an idempotent, portable database cleanup on MySQL/MariaDB, PostgreSQL, and SQLite. It deletes Hook listener metadata where `extension = 'mod_hook'` and `meta_key = 'listener'`, and removes extension records with `type = 'hook'`. This removes obsolete registrations; it does not convert custom PHP code into listeners.
+
+The typed dispatcher does not load custom files from `src/library/Hook/`. Review those files, move any required behavior into an active module's `Service` listeners, and remove the unused files after checking that the new listeners cover the same use cases.
+
+## Migration checklist
+
+1. Find Hook registrations and static `on...` methods in each custom module.
+2. Match each registration to the operation's typed event in `src/modules/<Module>/Event/`.
+3. Move the method to the module's `Service` class, make it public and non-static, add `#[AsEventListener]`, and type its first parameter.
+4. Replace `Box_Event` array access with the event's documented properties and methods. Keep changes within the event's declared setters.
+5. Review timing changes for before/after events, especially ticket creation and invoice reminders.
+6. Remove catch-all `onEveryEvent` registrations and any unused custom `src/library/Hook/` code.

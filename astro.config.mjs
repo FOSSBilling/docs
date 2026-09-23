@@ -116,7 +116,7 @@ export default defineConfig({
               slug: 'extensions-and-development/javascript',
             },
             {
-              label: 'Event Hooks',
+              label: 'Module Events',
               slug: 'extensions-and-development/event-hooks',
             },
             {

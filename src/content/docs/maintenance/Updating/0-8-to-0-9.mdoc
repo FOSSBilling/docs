@@ -1,0 +1,30 @@
+---
+title: Upgrading from 0.8.x to 0.9.x
+description: Prepare an existing FOSSBilling installation and its extensions for the 0.9.x release.
+sidebar:
+  label: 0.8.x to 0.9.x
+  order: 3
+---
+
+This guide tracks confirmed changes for the 0.9.x release. Review it alongside the [general updating instructions](/maintenance/updating/) and the release notes for the version you install.
+
+{% aside type="caution" %}
+Back up the database and application files before updating. Review custom modules before deploying 0.9.x: the extension event API is a breaking change.
+{% /aside %}
+
+## Extension events
+
+FOSSBilling 0.9.x uses typed event classes and Symfony listeners. The string-named Hook system, `Box_Event`, the Hook module, and its `hook_call` API are removed. Custom modules with static `on...` handlers must use public instance methods on their `Service` class with `#[AsEventListener]` and a typed event parameter. Listener payloads and supported changes are defined by each event class.
+
+Follow [Migrating extensions to typed events](/maintenance/updating/typed-events/) for examples, event families, and a migration checklist. The [Module Events reference](/extensions-and-development/event-hooks/) describes the current API.
+
+## Automatic cleanup and custom code
+
+Update finalization removes obsolete Hook listener registrations and installed standalone hook-package records from the database. It does not rewrite custom PHP code. Files left under `src/library/Hook/` are not loaded by the typed dispatcher; move any needed behavior into an active module before removing them.
+
+## Check your installation
+
+1. Review custom modules for `Box_Event`, static `on...` handlers, `hook_call`, and `onEveryEvent`.
+2. Update those integrations using the [typed event migration guide](/maintenance/updating/typed-events/).
+3. Back up the installation, deploy 0.9.x, and complete update finalization.
+4. Exercise the flows your modules extend, such as signup, order lifecycle, invoices, support tickets, and cron. Confirm listeners run once with the expected event data.

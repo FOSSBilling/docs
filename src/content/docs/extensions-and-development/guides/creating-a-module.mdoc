@@ -10,7 +10,7 @@ description: Build custom modules to extend FOSSBilling's functionality.
 - Modules live in `/modules`
 - Product type modules should start with "Service" (e.g., `Servicehosting`)
 - Module IDs must be lowercase
-- Modules can add: API endpoints, templates, product types, cron jobs, hooks, and more
+- Modules can add: API endpoints, templates, product types, cron tasks, event listeners, and more
 
 ## Directory Structure
 
@@ -32,22 +32,25 @@ The best way to learn is by example. Our [example module](https://github.com/FOS
 - Routes with variables (`/example/user/:id`)
 - Translations
 - Interacting with the database
-- Event hooks
 
 For template-specific helpers, see [Twig Filters & Functions](/extensions-and-development/twig-filters/). For browser-side API forms and links, see the [JavaScript API Wrapper](/extensions-and-development/javascript/).
 
 ## Running Scheduled Tasks
 
-Hook into cron using `onBeforeAdminCronRun` or `onAfterAdminCronRun`:
+Listen for `BeforeAdminCronRunEvent` or `AfterAdminCronRunEvent` in your module's `Service` class:
 
 ```php
-public static function onBeforeAdminCronRun(\Box_Event $event): void
+use Box\Mod\Cron\Event\BeforeAdminCronRunEvent;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+public function runScheduledTask(BeforeAdminCronRunEvent $event): void
 {
-    error_log('Cron was called!');
+    // Use $this->di for services needed by the task.
 }
 ```
 
-See [Event Hooks](/extensions-and-development/event-hooks/) for the full list of hook names.
+See [Module Events](/extensions-and-development/event-hooks/) for listener registration and available event classes.
 
 ## Module Permissions
 

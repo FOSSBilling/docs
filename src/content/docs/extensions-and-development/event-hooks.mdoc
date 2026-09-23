@@ -1,240 +1,93 @@
 ---
-title: Event Hooks
-description: Hook into FOSSBilling events to run custom code when things happen.
+title: Module Events
+description: Extend FOSSBilling with typed Symfony events and module listeners.
 ---
 
-Event hooks let your module or theme respond to actions in FOSSBilling — like when a client signs up, an order is placed, or cron runs.
+FOSSBilling dispatches event objects during actions such as client signup, order activation, invoice payment, and cron runs. An active module can subscribe through a public instance method on its `Service` class. Event classes live in the owning module's `Event/` directory and extend `FOSSBilling\Events\Event`.
 
-If you are building the module that will receive these hooks, start with [Creating a Module](/extensions-and-development/guides/creating-a-module/).
+If you are building a module, start with [Creating a Module](/extensions-and-development/guides/creating-a-module/). If you are updating an existing extension, see [Migrating to typed events](/maintenance/updating/typed-events/).
 
-{% aside type="note" %}
-This reference lists hooks fired by FOSSBilling core modules. Optional or community modules can fire additional hooks. For practical examples, see [how the example module implements hooks](https://github.com/FOSSBilling/example-module/blob/main/src/Service.php).
-{% /aside %}
+## Listen to an event
 
-## How Hooks Work
-
-FOSSBilling fires events at key moments. You can register handlers to run your code when these events fire.
-
-Hook names follow this pattern:
-- `onBefore{Action}` — Runs **before** the action
-- `onAfter{Action}` — Runs **after** the action
-- `onEvent{Description}` — Fires when a specific event occurs
-
-The Hook module also supports `onEveryEvent`, a global listener that is connected to every fired event.
-
-## Admin Hooks
-
-### Extensions
-
-- `onBeforeAdminActivateExtension`
-- `onAfterAdminActivateExtension`
-- `onBeforeAdminDeactivateExtension`
-- `onAfterAdminDeactivateExtension`
-- `onBeforeAdminExtensionConfigSave`
-- `onAfterAdminExtensionConfigSave`
-- `onBeforeAdminInstallExtension`
-- `onAfterAdminInstallExtension`
-- `onBeforeAdminUninstallExtension`
-- `onAfterAdminUninstallExtension`
-- `onBeforeAdminUpdateExtension`
-- `onAfterAdminUpdateExtension`
-
-### Clients
-
-- `onBeforeAdminClientCreate`
-- `onAfterAdminClientCreate`
-- `onBeforeAdminCreateClient`
-- `onAfterAdminCreateClient`
-- `onBeforeAdminClientDelete`
-- `onAfterAdminClientDelete`
-- `onBeforeAdminClientPasswordChange`
-- `onAfterAdminClientPasswordChange`
-- `onBeforeAdminClientUpdate`
-- `onAfterAdminClientUpdate`
-
-### Orders
-
-- `onBeforeAdminOrderActivate`
-- `onAfterAdminOrderActivate`
-- `onBeforeAdminOrderCancel`
-- `onAfterAdminOrderCancel`
-- `onBeforeAdminOrderCreate`
-- `onAfterAdminOrderCreate`
-- `onBeforeAdminOrderDelete`
-- `onAfterAdminOrderDelete`
-- `onBeforeAdminOrderRenew`
-- `onAfterAdminOrderRenew`
-- `onBeforeAdminOrderSuspend`
-- `onAfterAdminOrderSuspend`
-- `onBeforeAdminOrderUncancel`
-- `onAfterAdminOrderUncancel`
-- `onBeforeAdminOrderUnsuspend`
-- `onAfterAdminOrderUnsuspend`
-- `onBeforeAdminOrderUpdate`
-- `onAfterAdminOrderUpdate`
-- `onBeforeAdminBatchSuspendOrders`
-- `onAfterAdminBatchSuspendOrders`
-- `onBeforeAdminBatchCancelSuspendedOrders`
-- `onAfterAdminBatchCancelSuspendedOrders`
-
-### Invoices
-
-- `onBeforeAdminInvoiceApprove`
-- `onAfterAdminInvoiceApprove`
-- `onBeforeAdminInvoiceDelete`
-- `onAfterAdminInvoiceDelete`
-- `onBeforeAdminInvoiceRefund`
-- `onAfterAdminInvoiceRefund`
-- `onBeforeAdminInvoiceSendReminder`
-- `onBeforeAdminInvoiceSendReminders`
-- `onAfterAdminInvoiceReminderSent`
-- `onBeforeAdminInvoiceUpdate`
-- `onAfterAdminInvoiceUpdate`
-- `onAfterAdminInvoicePaymentReceived`
-- `onBeforeAdminGenerateRenewalInvoice`
-- `onAfterAdminGenerateRenewalInvoice`
-- `onEventBeforeInvoiceIsDue`
-- `onEventAfterInvoiceIsDue`
-
-### Subscriptions
-
-- `onAfterAdminSubscriptionCreate`
-- `onAfterAdminSubscriptionDelete`
-
-### Transactions
-
-- `onBeforeAdminTransactionCreate`
-- `onAfterAdminTransactionCreate`
-- `onBeforeAdminTransactionProcess`
-- `onAfterAdminTransactionProcess`
-- `onBeforeAdminTransactionUpdate`
-- `onAfterAdminTransactionUpdate`
-
-### Tickets
-
-- `onBeforeAdminOpenTicket`
-- `onAfterAdminOpenTicket`
-- `onAfterAdminCloseTicket`
-- `onAfterAdminReplyTicket`
-
-### Staff
-
-- `onBeforeAdminStaffCreate`
-- `onAfterAdminStaffCreate`
-- `onBeforeAdminStaffDelete`
-- `onAfterAdminStaffDelete`
-- `onBeforeAdminStaffPasswordChange`
-- `onAfterAdminStaffPasswordChange`
-- `onBeforeAdminStaffApiKeyChange`
-- `onAfterAdminStaffApiKeyChange`
-- `onBeforeAdminStaffUpdate`
-- `onAfterAdminStaffUpdate`
-- `onBeforeAdminStaffProfileUpdate`
-- `onAfterAdminStaffProfileUpdate`
-- `onBeforeAdminStaffProfilePasswordChange`
-- `onAfterAdminStaffProfilePasswordChange`
-- `onBeforePasswordResetStaff`
-- `onAfterPasswordResetStaff`
-
-### System
-
-- `onBeforeAdminCronRun`
-- `onAfterAdminCronRun`
-- `onBeforeAdminDeleteCurrency`
-- `onAfterAdminDeleteCurrency`
-- `onBeforeAdminSettingsUpdate`
-- `onAfterAdminSettingsUpdate`
-- `onAfterAdminNotificationAdd`
-- `onBeforeAdminUpdateCore`
-- `onAfterAdminUpdateCore`
-- `onBeforeAdminManualUpdate`
-- `onAfterAdminManualUpdate`
-
-### Themes
-
-- `onBeforeThemeSettingsSave`
-
-### Authentication
-
-- `onBeforeAdminLogin`
-- `onAfterAdminLogin`
-- `onEventAdminLoginFailed`
-
-## Client Hooks
-
-### Account
-
-- `onBeforeClientSignUp`
-- `onAfterClientSignUp`
-- `onBeforeClientLogin`
-- `onAfterClientLogin`
-- `onEventClientLoginFailed`
-- `onBeforeClientProfileUpdate`
-- `onAfterClientProfileUpdate`
-- `onBeforeClientUpdate`
-- `onBeforeClientProfilePasswordChange`
-- `onAfterClientProfilePasswordChange`
-- `onBeforePasswordResetClient`
-- `onBeforeClientProfilePasswordReset`
-- `onAfterClientProfilePasswordReset`
-
-### Orders and Cart
-
-- `onBeforeProductAddedToCart`
-- `onAfterProductAddedToCart`
-- `onBeforeClientCheckout`
-- `onAfterClientOrderCreate`
-
-### Tickets and Domains
-
-- `onBeforeClientOpenTicket`
-- `onAfterClientOpenTicket`
-- `onAfterClientCloseTicket`
-- `onAfterClientReplyTicket`
-- `onBeforeClientChangeNameservers`
-- `onAfterClientChangeNameservers`
-
-## Guest Hooks
-
-- `onBeforeGuestPasswordResetRequest`
-
-{% aside type="caution" %}
-`onBeforeGuestPublicTicketOpen`, `onAfterGuestPublicTicketOpen`, `onAfterGuestPublicTicketClose`, and `onAfterGuestPublicTicketReply` were removed in 0.8.3. Guest tickets now fire the client ticket hooks (`onBeforeClientOpenTicket`, `onAfterClientOpenTicket`, etc.). See the [0.7 to 0.8 upgrade guide](/maintenance/updating/0-7-to-0-8/#public-ticket-unification-083) for details.
-{% /aside %}
-
-## Product Hooks
-
-### Service License
-
-- `onBeforeServicelicenseReset`
-- `onAfterServicelicenseReset`
-
-## Using Hooks in Your Module
-
-Define static methods in your module's `Service.php`:
+Add Symfony's `#[AsEventListener]` attribute to a public method in your module's `Service.php`. The first argument must be a FOSSBilling event class. The method name is your choice.
 
 ```php
+use Box\Mod\Cron\Event\BeforeAdminCronRunEvent;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
 class Service
 {
-    public static function onAfterAdminOrderCreate(\Box_Event $event): void
+    #[AsEventListener]
+    public function runScheduledTask(BeforeAdminCronRunEvent $event): void
     {
-        $order = $event->getSubject();
-        error_log('New order created: ' . $order->id);
-    }
-
-    public static function onBeforeAdminCronRun(\Box_Event $event): void
-    {
+        // Use $this->di for services needed by this task.
     }
 }
 ```
 
-FOSSBilling automatically discovers and calls these hooks when the events fire.
+The dispatcher discovers listeners on core and active modules when it is first used. Activating or deactivating a module refreshes the registrations in the same request. There is no cron registration step. A listener's return value is ignored.
 
-## Troubleshooting Hook Discovery
+## Work with event data
 
-FOSSBilling discovers hook methods when cron jobs run. If you add a new hook handler in a module, cron must run at least once before the hook is registered.
+An event class's constructor properties and public methods define its contract. Many events expose an ID so a listener can load current data through a module service or repository. Events that carry request data generally expose a limited, read-only snapshot; they do not expose passwords or other credentials.
 
-If a new hook is not being called:
-- Confirm cron is configured and running correctly.
-- During development, run cron jobs manually once after adding or renaming hook methods.
-- Make sure the hook method is public and accepts a `\Box_Event` argument.
+Some events provide setters for specific changes the caller will apply. For example, a guest ticket listener can change the proposed subject:
+
+```php
+use Box\Mod\Support\Event\BeforeGuestTicketCreateEvent;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+public function customizeGuestTicket(BeforeGuestTicketCreateEvent $event): void
+{
+    $event->setSubject('Support request: ' . $event->getSubject());
+}
+```
+
+Use only the setters declared by the event class. Changing a local copy of a read-only input array or returning a value does not change the operation.
+
+## Priority and propagation
+
+Use `#[AsEventListener(priority: 10)]` to run before listeners with the default priority of `0`. Higher numbers run first. Events support Symfony's `stopPropagation()` when a listener needs to prevent later listeners from running. A listener exception normally propagates to the dispatching operation, so handle recoverable failures within your listener.
+
+## Dispatch an event from your module
+
+Create a class extending `FOSSBilling\Events\Event` in your module's `Event/` directory:
+
+```php
+namespace Box\Mod\Example\Event;
+
+final class AfterExampleCompletedEvent extends \FOSSBilling\Events\Event
+{
+    public function __construct(public readonly int $recordId)
+    {
+    }
+}
+
+```
+
+Dispatch it from the module service after the operation succeeds:
+
+```php
+use Box\Mod\Example\Event\AfterExampleCompletedEvent;
+
+$this->di['event_dispatcher']->dispatch(new AfterExampleCompletedEvent($recordId));
+```
+
+Document when the event fires and which fields listeners may change. Use readonly properties for observational data and explicit setters for supported changes.
+
+## Find available events
+
+The source event classes are the authoritative reference for names, payloads, and setters. Look in `src/modules/<Module>/Event/` in the [FOSSBilling repository](https://github.com/FOSSBilling/FOSSBilling/tree/main/src/modules). Current event families include:
+
+| Module | Events |
+| --- | --- |
+| `Cart`, `Order` | Cart changes, checkout, order creation and lifecycle, batch operations |
+| `Client`, `Profile`, `Staff` | Signup, authentication, account changes, password resets |
+| `Invoice` | Approval, payments, refunds, transactions, subscriptions, reminders |
+| `Support` | Ticket creation, replies, and closure |
+| `Cron`, `System` | Scheduled runs, settings, application updates |
+| `Extension`, `Theme`, `Currency`, `Notification` | Extension and settings lifecycle, currency deletion, notifications |
+| `Servicedomain`, `Servicelicense` | Nameserver changes and license resets |
+
+Check the event class before subscribing. Event timing, available data, and mutation methods vary by operation.
