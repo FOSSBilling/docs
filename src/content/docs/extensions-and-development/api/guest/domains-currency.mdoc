@@ -29,13 +29,12 @@ Lists all **active** TLDs with their pricing.
 
 | Parameter        | Type | Required | Description |
 |------------------|------|----------|-------------|
-| `allow_register` | bool | No       | If present (any value), only TLDs that allow registration are returned. Omit to disable filtering. |
-| `allow_transfer` | bool | No       | If present (any value), only TLDs that allow transfers are returned. Omit to disable filtering. |
+| `allow_register` | bool | No       | If present, filters by registration flag. Omit to disable filtering. |
+| `allow_transfer` | bool | No       | If present, filters by transfer flag. Omit to disable filtering. |
 
 {% aside type="caution" %}
-The filters are enabled by the *presence* of the parameter, not its value.
-Sending `allow_register=0` or `allow_register=false` still applies the filter.
-Omit the parameter entirely to disable it.
+The value is normalized as a boolean: `1`, `true` and similar values match TLDs where the flag is set, while `0`, `false` and similar values match TLDs where it is not.
+Omit the parameter entirely to disable filtering.
 {% /aside %}
 
 ```bash
