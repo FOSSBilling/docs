@@ -136,7 +136,7 @@ jQuery has been removed from both bundled themes. All admin and client templates
 
 Use `FOSSBilling.api` in browser calls. For example, change `API.admin.post(...)` to `FOSSBilling.api.admin.post(...)`. The `fb_api_form()` and `fb_api_link()` Twig helpers are still available.
 
-Replace the old `Api/API.js` import that uses `library_url` with the [wrapper setup for custom layouts](/extensions-and-development/javascript/#importing-the-wrapper).
+Replace the old `Api/API.js` import that uses `library_url` with the [wrapper setup for custom layouts](/extensions-and-development/api/javascript/#importing-the-wrapper).
 
 ### Frontend Directory Structure
 
@@ -565,7 +565,7 @@ Some API errors that previously returned HTTP `200` now use an error status. Upd
 
 ### Guest Authentication and Cart Requests
 
-Serve custom login, signup, and cart forms from the FOSSBilling origin, including forms in order buttons and embeds. Send login and signup requests by POST. The [JavaScript wrapper](/extensions-and-development/javascript/#csrf-tokens) adds the session's CSRF token to same-origin browser requests. For raw requests, follow the [API reference's endpoint and token requirements](/extensions-and-development/api/#guest-authentication-and-cart-calls).
+Serve custom login, signup, and cart forms from the FOSSBilling origin, including forms in order buttons and embeds. Send login and signup requests by POST. The [JavaScript wrapper](/extensions-and-development/api/javascript/#csrf-tokens) adds the session's CSRF token to same-origin browser requests. For raw requests, follow the [API reference's endpoint and token requirements](/extensions-and-development/api/#guest-authentication-and-cart-calls).
 
 ### Payment Returns
 

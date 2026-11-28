@@ -21,7 +21,7 @@ Enable [trusted proxy settings](/admin-guide/config/#trusted-proxies) only for p
 
 ### API Security
 
-Keep [CSRF protection](/admin-guide/config/#api-settings) enabled for session-authenticated browser API calls. The bundled [JavaScript API wrapper](/extensions-and-development/javascript/) sends the token automatically. External API calls authenticated with an API key do not need a CSRF token.
+Keep [CSRF protection](/admin-guide/config/#api-settings) enabled for session-authenticated browser API calls. The bundled [JavaScript API wrapper](/extensions-and-development/api/javascript/) sends the token automatically. External API calls authenticated with an API key do not need a CSRF token.
 
 Guest client login/signup, staff login, and cart mutations require a session-bound token and reject cross-origin browser requests even when `api.CSRFPrevention` is disabled. See the [API reference](/extensions-and-development/api/#csrf-tokens) for endpoint and token requirements.
 

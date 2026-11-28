@@ -108,11 +108,36 @@ export default defineConfig({
               label: 'Overview',
               slug: 'extensions-and-development',
             },
-            'extensions-and-development/extensions',
-            'extensions-and-development/api',
             {
-              label: 'JavaScript Wrapper',
-              slug: 'extensions-and-development/javascript',
+              label: 'Extensions',
+              slug: 'extensions-and-development/extensions',
+            },
+            {
+              label: 'API',
+              collapsed: true,
+              items: [
+                {
+                  label: 'API Reference',
+                  slug: 'extensions-and-development/api',
+                },
+                {
+                  label: 'Guest API',
+                  items: [
+                    {
+                      label: 'Domains & Currency',
+                      slug: 'extensions-and-development/api/guest/domains-currency',
+                    },
+                    {
+                      label: 'Products',
+                      slug: 'extensions-and-development/api/guest/products',
+                    },
+                  ],
+                },
+                {
+                  label: 'JavaScript Wrapper',
+                  slug: 'extensions-and-development/api/javascript',
+                },
+              ],
             },
             'extensions-and-development/event-hooks',
             'extensions-and-development/twig-filters',
