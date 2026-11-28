@@ -89,15 +89,12 @@ curl -s -X POST https://example.com/api/guest/servicedomain/pricing -d 'tld=.com
 
 **Errors**
 
-| Message         | Cause |
-|-----------------|-------|
-| `TLD is missing` | The `tld` parameter was not sent. |
-| `TLD is invalid.` | The `tld` value is not a valid TLD. |
-| `TLD not found` | The TLD does not exist in FOSSBilling. |
-
-{% aside type="note" %}
-Unlike `tlds`, this endpoint does not check whether the TLD is active.
-{% /aside %}
+| Message            | Cause |
+|--------------------|-------|
+| `TLD is missing`   | The `tld` parameter was not sent. |
+| `TLD is invalid.`  | The `tld` value is not a valid TLD. |
+| `TLD not found`    | The TLD does not exist in FOSSBilling. |
+| `TLD is not active.` | The TLD exists but is inactive. |
 
 ### `guest/servicedomain/check`
 
