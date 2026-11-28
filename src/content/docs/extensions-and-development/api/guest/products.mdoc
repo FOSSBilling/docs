@@ -178,12 +178,12 @@ curl -s -X POST https://example.com/api/guest/product/get_list -d 'type=hosting'
 | ----------------------- | -------------------------------------------------------------------------------------------------------- |
 | `pricing`               | See [Pricing format](#pricing-format).                                                                   |
 | `config`                | Public settings only (see list below). Keys that are not set are omitted. When none are set, `config` is an empty **array** (`[]`), not an object. |
-| `addons`                | Addons that can be ordered with the product. Each has `id`, `type`, `title`, `slug`, `description`, `unit`, `allow_quantity_select`, `icon_url`, `pricing` and `config`. |
+| `addons`                | Addons that can be ordered with the product. Each has `id`, `type`, `title`, `slug`, `description`, `unit`, `allow_quantity_select`, `icon_url`, `pricing` and `config`. Addons omit timestamps. |
 | `price_starting_from`   | Lowest available price. See [Pricing format](#pricing-format).                                           |
 | `unit`                  | `product` for most types, `year` for domain products.                                                    |
 | `icon_url`              | Icon URL. May be `null` or an empty string when no icon is set.                                          |
 | `form_id`               | ID of the custom order form, if any.                                                                     |
-| `created_at`, `updated_at` | Date and time as `YYYY-MM-DD HH:MM:SS`.                                                               |
+| `created_at`, `updated_at` | [Date-time strings](/extensions-and-development/api/#date-time-fields), or `null` when unset. |
 
 The only `config` keys exposed to guests are `allow_domain_register`,
 `allow_domain_transfer`, `allow_domain_own`, `allow_subdomain` and

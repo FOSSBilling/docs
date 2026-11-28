@@ -25,8 +25,6 @@ Three main entrypoints:
 - **Format:** JSON responses. POST requests may send JSON or form data.
 - **Naming:** Lowercase with underscores (`change_password`)
 
-Date-time values are typically returned as `YYYY-MM-DD HH:MM:SS` (for example `created_at` and `updated_at` on products) without a timezone designator. Formats can vary by endpoint, as can the handling of omitted, empty, or `null` values — check the handler in the [module's `Api/` directory](/extensions-and-development/file-structure/#srcmodules) for specifics.
-
 ## Authentication
 
 Use HTTP Basic authentication over HTTPS. Set the username to `admin` or `client` according to the endpoint and use the corresponding API key as the password. Find your key in your staff or client profile.
@@ -105,6 +103,20 @@ An error response includes an application code and message.
   }
 }
 ```
+
+### Date-Time Fields
+
+Built-in API date-time fields use `YYYY-MM-DD HH:MM:SS`, for example `2026-11-16 07:27:49`. The format uses a space between the date and time, whole seconds, and no timezone designator.
+
+Most application-generated timestamps use the configured `i18n.timezone`, which defaults to `UTC`. The API preserves the clock time of the source. Use the source timezone if you need to convert the value to an instant.
+
+| Guest endpoint | Date-time fields |
+| -------------- | ---------------- |
+| [`product/get`](/extensions-and-development/api/guest/products/#guestproductget), [`product/get_list`](/extensions-and-development/api/guest/products/#guestproductget_list), [`product/category_get_list`](/extensions-and-development/api/guest/products/#guestproductcategory_get_list) | Product and category records include `created_at` and `updated_at`. |
+| [`servicedomain/tlds`](/extensions-and-development/api/guest/domains-currency/#guestservicedomaintlds), [`servicedomain/pricing`](/extensions-and-development/api/guest/domains-currency/#guestservicedomainpricing) | TLD records omit timestamps. |
+| [`currency/get`](/extensions-and-development/api/guest/domains-currency/#guestcurrencyget), [`currency/get_pairs`](/extensions-and-development/api/guest/domains-currency/#guestcurrencyget_pairs) | Currency details and currency pairs omit timestamps. |
+
+A date-time field can be `null` where the endpoint allows it. Calendar dates such as birthdays use `YYYY-MM-DD`. In FOSSBilling 0.8.9 and earlier, some endpoints may return date-time values in other forms.
 
 ### HTTP Status and Error Handling
 
