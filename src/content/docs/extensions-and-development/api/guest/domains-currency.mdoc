@@ -33,7 +33,7 @@ Lists all **active** TLDs with their pricing.
 | `allow_transfer` | bool | No       | If present, filters by transfer flag. Omit to disable filtering. |
 
 {% aside type="caution" %}
-The value is normalized as a boolean: `1`, `true` and similar values match TLDs where the flag is set, while `0`, `false` and similar values match TLDs where it is not.
+The value is normalized as a boolean: `1`, `true` and similar values match TLDs where the flag is set, while `0`, `false` and similar values match TLDs where it is not. Unrecognized values are treated as truthy.
 Omit the parameter entirely to disable filtering.
 {% /aside %}
 
