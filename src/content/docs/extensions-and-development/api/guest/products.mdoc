@@ -27,7 +27,7 @@ endpoints do not all apply the same rules:
 | ---------------------------- | ------------ | --------------- | --------------- |
 | `product/get_list`           | Yes          | Yes             | Yes             |
 | `product/get`                | Yes          | **No**          | Yes             |
-| `product/get_pairs`          | **No** (uses `active` flag only) | **No**          | Yes             |
+| `product/get_pairs`          | Yes          | Yes             | Yes             |
 | `product/category_get_list`  | Yes          | Yes             | Yes             |
 | `product/category_get_pairs` | **No**       | **No**          | n/a             |
 
@@ -212,8 +212,7 @@ curl -s -X POST https://example.com/api/guest/product/get -d 'slug=economy'
 
 ### `guest/product/get_pairs`
 
-Returns products with the `active` flag set as an object mapping product ID to title, ordered by ID.
-Unlike `get_list`, it does not filter by `status` or hidden flag.
+Returns an object mapping product ID to title for enabled, visible, active products (same visibility rules as [`get_list`](#guestproductget_list)), ordered by ID.
 
 | Parameter | Type   | Required | Description                                          |
 | --------- | ------ | -------- | ---------------------------------------------------- |
@@ -230,9 +229,8 @@ curl -s -X POST https://example.com/api/guest/product/get_pairs
 }
 ```
 
-{% aside type="caution" %}
-This endpoint filters on the product's _active_ flag only. Unlike `get_list`,
-it also returns hidden products.
+{% aside type="note" %}
+Like `get_list`, this endpoint excludes hidden products. Fetch those directly by ID or slug with [`product/get`](#guestproductget).
 {% /aside %}
 
 ## Product Categories
