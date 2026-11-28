@@ -159,7 +159,7 @@ curl -s -X POST https://example.com/api/guest/product/get_list -d 'type=hosting'
             "3Y": { "price": 0, "setup": 0, "enabled": false }
           }
         },
-        "config": [],
+        "config": {},
         "addons": [],
         "price_starting_from": 999,
         "icon_url": "",
@@ -177,7 +177,7 @@ curl -s -X POST https://example.com/api/guest/product/get_list -d 'type=hosting'
 | Field                   | Description                                                                                              |
 | ----------------------- | -------------------------------------------------------------------------------------------------------- |
 | `pricing`               | See [Pricing format](#pricing-format).                                                                   |
-| `config`                | Public settings only (see list below). Keys that are not set are omitted. When none are set, `config` is an empty **array** (`[]`), not an object. |
+| `config`                | Public settings only (see list below). Keys that are not set are omitted. When none are set, `config` is an empty object (`{}`). |
 | `addons`                | Addons that can be ordered with the product. Each has `id`, `type`, `title`, `slug`, `description`, `unit`, `allow_quantity_select`, `icon_url`, `pricing` and `config`. Addons omit timestamps. |
 | `price_starting_from`   | Lowest available price. See [Pricing format](#pricing-format).                                           |
 | `unit`                  | `product` for most types, `year` for domain products.                                                    |
