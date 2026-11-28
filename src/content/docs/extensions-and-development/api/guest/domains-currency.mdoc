@@ -145,7 +145,7 @@ reached, for example `Domain availability check failed. Please try again later.`
 {% aside type="caution" title="Error Codes" %}
 A taken domain and a refused transfer have their own codes — `708` and `711`
 respectively, both returned with HTTP 200 — as do the TLD gates (`403`, with
-the matching HTTP status). Every other error uses `code: 9999` with HTTP 200.
+the matching HTTP status). Errors without a specific application code use `code: 9999` with HTTP 200.
 Error messages are translated and change with the request locale, so match on
 the code instead of the message, or treat any error as "not available" and
 log it.
