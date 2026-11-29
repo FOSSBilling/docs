@@ -316,13 +316,11 @@ product.
 curl -s -X POST https://example.com/api/guest/servicehosting/free_tlds -d 'product_id=3'
 ```
 
-The shape of the result depends on the product configuration:
-
-- If the product has free TLDs configured, each entry only contains the TLD:
-  `[{ "tld": ".se" }, { "tld": ".nu" }]`.
-- If no free TLDs are configured, **all** active TLDs that allow registration
-  are returned, with the full fields from
-  [`servicedomain/tlds`](/extensions-and-development/api/guest/domains-currency/#guestservicedomaintlds):
+If the product has free TLDs configured, those TLDs are returned in the
+configured order. Entries that do not match a TLD in the system are skipped.
+Otherwise — or if none of the configured entries match — **all** active TLDs
+that allow registration are returned. Every entry uses the full fields from
+[`servicedomain/tlds`](/extensions-and-development/api/guest/domains-currency/#guestservicedomaintlds):
 
 ```json
 {
@@ -345,8 +343,11 @@ The shape of the result depends on the product configuration:
 }
 ```
 
-Check for the `price_registration` key if your integration needs to tell the
-two cases apart.
+{% aside type="note" %}
+A TLD that is explicitly configured as free is listed even if it is inactive
+or does not allow registration — check the `active` and `allow_register`
+flags before offering it.
+{% /aside %}
 
 **Errors**
 
