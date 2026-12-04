@@ -19,7 +19,7 @@ Here's how:
 - [How to create an API access key](https://hestiacp.com/docs/user-guide/account.html#api-access-keys)
 
 {% aside type="tip" %}
-When creating the access key in HestiaCP, you only need to assign "billing" permissions.
+The `billing` profile is sufficient for synchronous provisioning. See [Background provisioning](#background-provisioning) for the additional permissions required to provision through cron.
 {% /aside %}
 
 ## Adding a HestiaCP server to FOSSBilling
@@ -33,6 +33,25 @@ When creating the access key in HestiaCP, you only need to assign "billing" perm
 6. Enter the access key ID and secret key from HestiaCP
 7. Click **Add server** to save
 {% /steps %}
+
+## Background provisioning
+
+In FOSSBilling 0.9, you can enable background provisioning per HestiaCP server. Cron activates queued hosting orders and retries interrupted setup.
+
+On the HestiaCP server, create `/usr/local/hestia/data/api/fossbilling-provisioning` with the following contents.
+
+```sh
+ROLE='admin'
+COMMANDS='v-list-sys-services,v-list-user-package,v-list-user-ips,v-search-domain-owner,v-list-web-domain,v-list-dns-domain,v-list-mail-domain,v-add-web-domain,v-add-dns-domain,v-add-mail-domain'
+```
+
+{% steps %}
+1. Create an access key owned by the HestiaCP administrator. Grant it both the `billing` and `fossbilling-provisioning` profiles.
+2. In FOSSBilling, edit the server under **System** → **Hosting plans and servers**. Enter the new access key ID and secret.
+3. Under **Optional Configuration**, set **Background provisioning** to **Enabled** and save.
+{% /steps %}
+
+FOSSBilling sets up the web, DNS, and mail components enabled on the server and allowed by the hosting plan. Once FOSSBilling has confirmed user creation, a retry can finish missing domain components. If the user-create response was lost and the username already exists, the order stays in **Failed setup** for staff review. Verify the user in HestiaCP before retrying. Use the hosting account import option for an existing account you intend to keep.
 
 ## Hosting plans with HestiaCP and FOSSBilling
 
