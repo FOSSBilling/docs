@@ -36,13 +36,24 @@ The `billing` profile is sufficient for synchronous provisioning. See [Backgroun
 
 ## Background provisioning
 
-In FOSSBilling 0.9, you can enable background provisioning per HestiaCP server. Cron activates queued hosting orders and retries interrupted setup.
+In FOSSBilling 0.9, you can enable background provisioning per HestiaCP server. Cron activates queued hosting orders and retries interrupted setup. Turning off background provisioning stops new orders from being queued. Orders already in the queue can finish.
+
+If HestiaCP uses Nginx as a reverse proxy, install the following script as `/usr/local/hestia/bin/v-reload-fossbilling-proxy`. Make it executable and writable only by root. HestiaCP can acknowledge its built-in proxy restart before the configuration is tested. This command checks the configuration and waits for the reload command to return.
+
+```sh
+#!/bin/sh
+case "${1:-}" in
+    no) exit 0 ;;
+    yes) /usr/sbin/nginx -t -q && /usr/bin/systemctl reload nginx ;;
+    *) exit 2 ;;
+esac
+```
 
 On the HestiaCP server, create `/usr/local/hestia/data/api/fossbilling-provisioning` with the following contents.
 
 ```sh
 ROLE='admin'
-COMMANDS='v-list-sys-services,v-list-user-package,v-list-user-ips,v-search-domain-owner,v-list-web-domain,v-list-dns-domain,v-list-mail-domain,v-add-web-domain,v-add-dns-domain,v-add-mail-domain,v-restart-web,v-restart-proxy,v-restart-dns'
+COMMANDS='v-list-sys-services,v-list-user-package,v-list-user-ips,v-search-domain-owner,v-list-web-domain,v-list-dns-domain,v-list-mail-domain,v-add-web-domain,v-add-dns-domain,v-add-mail-domain,v-restart-web,v-reload-fossbilling-proxy,v-restart-dns'
 ```
 
 {% steps %}
