@@ -42,7 +42,7 @@ On the HestiaCP server, create `/usr/local/hestia/data/api/fossbilling-provision
 
 ```sh
 ROLE='admin'
-COMMANDS='v-list-sys-services,v-list-user-package,v-list-user-ips,v-search-domain-owner,v-list-web-domain,v-list-dns-domain,v-list-mail-domain,v-add-web-domain,v-add-dns-domain,v-add-mail-domain'
+COMMANDS='v-list-sys-services,v-list-user-package,v-list-user-ips,v-search-domain-owner,v-list-web-domain,v-list-dns-domain,v-list-mail-domain,v-add-web-domain,v-add-dns-domain,v-add-mail-domain,v-restart-dns'
 ```
 
 {% steps %}
@@ -51,7 +51,7 @@ COMMANDS='v-list-sys-services,v-list-user-package,v-list-user-ips,v-search-domai
 3. Under **Optional Configuration**, set **Background provisioning** to **Enabled** and save.
 {% /steps %}
 
-FOSSBilling sets up the web, DNS, and mail components enabled on the server and allowed by the hosting plan. Once FOSSBilling has confirmed user creation, a retry can finish missing domain components. If the user-create response was lost and the username already exists, the order stays in **Failed setup** for staff review. Verify the user in HestiaCP before retrying. Use the hosting account import option for an existing account you intend to keep.
+FOSSBilling sets up the web, DNS, and mail components enabled on the server and allowed by the hosting plan. If the plan includes DNS, FOSSBilling requires a successful DNS reload before completing setup. Once FOSSBilling has confirmed user creation, a retry can finish missing domain components. If the user-create response was lost and the username already exists, the order stays in **Failed setup** for staff review. Verify the user in HestiaCP before retrying. Use the hosting account import option for an existing account you intend to keep.
 
 ## Hosting plans with HestiaCP and FOSSBilling
 
