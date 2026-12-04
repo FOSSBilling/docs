@@ -38,22 +38,11 @@ The `billing` profile is sufficient for synchronous provisioning. See [Backgroun
 
 In FOSSBilling 0.9, you can enable background provisioning per HestiaCP server. Cron activates queued hosting orders and retries interrupted setup. Turning off background provisioning stops new orders from being queued. Orders already in the queue can finish.
 
-If HestiaCP uses Nginx as a reverse proxy, install the following script as `/usr/local/hestia/bin/v-reload-fossbilling-proxy`. Make it executable and writable only by root. HestiaCP can acknowledge its built-in proxy restart before the configuration is tested. This command checks the configuration and waits for the reload command to return.
-
-```sh
-#!/bin/sh
-case "${1:-}" in
-    no) exit 0 ;;
-    yes) /usr/sbin/nginx -t -q && /usr/bin/systemctl reload nginx ;;
-    *) exit 2 ;;
-esac
-```
-
 On the HestiaCP server, create `/usr/local/hestia/data/api/fossbilling-provisioning` with the following contents.
 
 ```sh
 ROLE='admin'
-COMMANDS='v-list-sys-services,v-list-user-package,v-list-user-ips,v-search-domain-owner,v-list-web-domain,v-list-dns-domain,v-list-mail-domain,v-add-web-domain,v-add-dns-domain,v-add-mail-domain,v-restart-web,v-reload-fossbilling-proxy,v-restart-dns'
+COMMANDS='v-list-sys-services,v-list-user-package,v-list-user-ips,v-search-domain-owner,v-list-web-domain,v-list-dns-domain,v-list-mail-domain,v-add-web-domain,v-add-dns-domain,v-add-mail-domain,v-restart-web,v-restart-proxy,v-restart-dns'
 ```
 
 {% steps %}
@@ -62,7 +51,9 @@ COMMANDS='v-list-sys-services,v-list-user-package,v-list-user-ips,v-search-domai
 3. Under **Optional Configuration**, set **Background provisioning** to **Enabled** and save.
 {% /steps %}
 
-FOSSBilling sets up the web, DNS, and mail components enabled on the server and allowed by the hosting plan. Setup waits for the required service reload commands to succeed. If an existing domain component is suspended, FOSSBilling pauses setup so staff can review it in HestiaCP.
+FOSSBilling sets up the web, DNS, and mail components enabled on the server and allowed by the hosting plan. It checks the results HestiaCP returns for the required service reloads. If an existing domain component is suspended, FOSSBilling pauses setup so staff can review it in HestiaCP.
+
+When the HestiaCP panel itself is behind Nginx, HestiaCP can defer the proxy reload. An order can become **Active** while the proxy reload is still pending. If the new site stays unavailable, check the HestiaCP and Nginx logs for a failed reload.
 
 Once FOSSBilling has confirmed user creation, a retry can finish missing domain components. If the user-create response was lost and the username already exists, the order stays in **Failed setup** for staff review. Verify the user in HestiaCP before retrying. Use the hosting account import option for an existing account you intend to keep.
 
