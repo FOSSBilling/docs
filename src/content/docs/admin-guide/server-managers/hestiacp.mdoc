@@ -55,6 +55,9 @@ FOSSBilling sets up the web, DNS, and mail components enabled on the server and 
 
 Once FOSSBilling has confirmed user creation, a retry can finish missing domain components. If the user-create response was lost and the username already exists, the order stays in **Failed setup** for staff review. Verify the user in HestiaCP before retrying. Use the hosting account import option for an existing account you intend to keep.
 
+- If HestiaCP reports a web conflict but lists no web domain, check the server logs and the domain's web directory. Repair the underlying error and move any leftover files or configuration aside after verifying they belong to the failed setup. Retry the order to create the missing web domain.
+- If HestiaCP lists a mail domain whose creation FOSSBilling could not confirm, check its mail configuration, mailboxes, and DKIM keys. For an incomplete, unused mail domain, back up its data before removing that domain and retrying the order. If the mail domain is in use or setup completed and you want to retain it, verify the account in HestiaCP and use the hosting account import option.
+
 ## Hosting plans with HestiaCP and FOSSBilling
 
 Because of current API limitations, FOSSBilling cannot create hosting packages in HestiaCP automatically. Do this instead:
