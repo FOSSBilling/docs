@@ -38,7 +38,13 @@ In FOSSBilling 0.9, you can enable background provisioning per HestiaCP server. 
 
 FOSSBilling asks HestiaCP to create the user and set up the domain using HestiaCP's standard domain command. HestiaCP applies the domain services enabled on the server and allowed by the hosting plan.
 
-If a request is interrupted or HestiaCP cannot confirm domain setup, the order can go to **Failed setup**. Check that the user and requested domain belong to the order, and finish any missing setup in HestiaCP. Then select **Confirm setup complete** on the order, or on the failed activation item under **Invoices → Failed Items** for paid activation. Cron finishes the original order without repeating the create command. Orders that were already waiting at a web, DNS or mail setup checkpoint can be completed in the same way.
+If a request is interrupted or HestiaCP cannot confirm domain setup, the order can go to **Failed setup**. Check that the user and requested domain belong to the order, and finish any missing setup in HestiaCP. Then select **Confirm setup complete** on the order, or on the failed activation item under **Invoices → Failed Items** for paid activation. Cron finishes the original order without repeating the create command.
+
+### Recovering older DNS or mail checkpoints
+
+Orders saved at a DNS or mail setup checkpoint by an earlier version need to verify the domain records before **Confirm setup complete** appears. Use the previous provisioning key if it still works, or [create an API key profile](https://hestiacp.com/docs/server-administration/rest-api#creating-own-api-key-profiles) based on `billing` that also allows `v-list-dns-domain` and `v-list-mail-domain`.
+
+Save the key on the same FOSSBilling server record and retry activation. Once those orders are complete, you can switch back to a stock `billing` key.
 
 ## Hosting Plans with HestiaCP and FOSSBilling
 
