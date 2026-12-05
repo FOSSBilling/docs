@@ -1,0 +1,25 @@
+---
+title: Plesk and FOSSBilling
+description: Connect Plesk to FOSSBilling and recover interrupted hosting setup.
+sidebar:
+  label: Plesk
+  order: 5
+---
+
+In FOSSBilling, open **System → Hosting plans and servers** and select **Plesk** as the server manager. Use HTTPS and a Plesk administrator login with access to both remote APIs. FOSSBilling uses REST for connection tests, single sign-on, and routine account and domain management. It uses the Plesk XML API for provisioning and recovery lookups. Keep TLS certificate verification enabled on production servers.
+
+## Background provisioning
+
+**Background provisioning** is enabled by default when you add a Plesk server. For an existing server, enable it under **Optional Configuration** in the server settings. Run FOSSBilling’s [cron job](/getting-started/installation/#configuring-the-cronjob) to process queued orders.
+
+FOSSBilling checks the HTTPS connection, administrator access, and the read operations needed for recovery when you enable background provisioning or change its connection settings. **Update and Test Connection** repeats those checks for an enabled server.
+
+Customer subscriptions use the configured hosting IP and the Plesk plan named by the FOSSBilling hosting package. FOSSBilling creates a plan under each reseller using the package’s limits and permissions. It uses a free dedicated IP if one is available and falls back to the configured hosting IP. A queued attempt keeps the chosen IP across retries.
+
+## Recovering a partial subscription
+
+If Plesk reports a domain but the subscription is incomplete or belongs to another account, the order goes to **Failed setup**. A failed create can leave a domain visible in Plesk with no virtual hosting or service plan.
+
+1. Check the failed order and confirm that the previous request has finished on Plesk. Verify the account, plan, and exact domain.
+2. If the domain is an incomplete, unused subscription, back up any data you need and remove only that subscription in Plesk. A domain or subscription you need to keep requires manual reconciliation.
+3. Choose **Approve one retry** on the order. For paid activation, use **Invoices → Failed Items** and approve the failed activation item. If the invoice activation is still queued, wait for it to finish. Cron checks that the subscription is absent before creating it again and reuses the verified account and plan.

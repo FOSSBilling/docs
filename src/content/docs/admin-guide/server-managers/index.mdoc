@@ -30,8 +30,27 @@ Review your control panel's supported actions before relying on automatic provis
     description="Use CentOS Web Panel / Control Web Panel with FOSSBilling."
   /%}
   {% linkcard
+    title="Plesk"
+    href="/admin-guide/server-managers/plesk/"
+    description="Connect Plesk and recover interrupted customer and reseller provisioning."
+  /%}
+  {% linkcard
     title="Other Server Managers"
     href="/admin-guide/server-managers/others/"
     description="Review other integration options and custom server manager guidance."
   /%}
 {% /cardgrid %}
+
+## Background provisioning in FOSSBilling 0.9
+
+Background provisioning queues eligible hosting orders. FOSSBilling’s [cron job](/getting-started/installation/#configuring-the-cronjob) creates the account and retries interrupted setup when the server manager can verify the provider’s result.
+
+| Server manager | Background provisioning |
+| --- | --- |
+| WHM/cPanel | Enabled for eligible orders. |
+| DirectAdmin | Enabled for eligible orders. |
+| HestiaCP | Enable per server after configuring the [required API permissions](/admin-guide/server-managers/hestiacp/#background-provisioning). |
+| Plesk | Enabled by default for new servers. Enable it in the server settings for existing servers. |
+| CWP | Account creation runs inline. |
+
+Check the order for setup status. If a paid activation fails and needs staff action, go to **Invoices → Failed Items**. For staff-initiated activation, open the failed order. Verify the account and domain in the hosting panel before retrying an uncertain provider request.
