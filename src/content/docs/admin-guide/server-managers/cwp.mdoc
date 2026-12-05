@@ -21,7 +21,7 @@ On CWP 2.0 or later, enable [REST API v2](https://docs.control-webpanel.com/docs
 
 ## Background provisioning
 
-Enable **Background provisioning** in the CWP server settings to queue new hosting and reseller orders for cron. This setting requires a REST API v2 token and is off by default.
+New CWP servers with a REST API v2 token queue hosting and reseller orders by default. Set **Background provisioning** to **Disabled** to provision inline. Existing CWP servers can enable the setting after switching to REST API v2.
 
 FOSSBilling uses CWP’s job status to recover an interrupted create request. After CWP reports success, FOSSBilling checks the account and applies the reseller role if the order requires it. If the job result can no longer be verified, check the account and the job in CWP before approving a retry or confirming setup in FOSSBilling.
 
