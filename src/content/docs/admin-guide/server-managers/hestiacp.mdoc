@@ -19,7 +19,7 @@ Here's how:
 - [How to create an API access key](https://hestiacp.com/docs/user-guide/account.html#api-access-keys)
 
 {% aside type="tip" %}
-The `billing` profile is sufficient for synchronous provisioning. See [Background provisioning](#background-provisioning) for the additional permissions required to provision through cron.
+The stock `billing` profile supports both immediate and background provisioning.
 {% /aside %}
 
 ## Adding a HestiaCP Server to FOSSBilling
@@ -30,28 +30,15 @@ The `billing` profile is sufficient for synchronous provisioning. See [Backgroun
 
 In FOSSBilling 0.9, you can enable background provisioning per HestiaCP server. Cron activates queued hosting orders and retries interrupted setup. Turning off background provisioning stops new orders from being queued. Orders already in the queue can finish.
 
-On the HestiaCP server, create `/usr/local/hestia/data/api/fossbilling-provisioning` with the following contents.
-
-```sh
-ROLE='admin'
-COMMANDS='v-list-sys-services,v-list-user-package,v-list-user-ips,v-search-domain-owner,v-list-web-domain,v-list-dns-domain,v-list-mail-domain,v-add-web-domain,v-add-dns-domain,v-add-mail-domain,v-restart-web,v-restart-proxy,v-restart-dns'
-```
-
 {% steps %}
-1. Create an access key owned by the HestiaCP administrator. Grant it both the `billing` and `fossbilling-provisioning` profiles.
-2. In FOSSBilling, edit the server under **System** → **Hosting plans and servers**. Enter the new access key ID and secret.
+1. Create a HestiaCP administrator access key with the stock `billing` profile.
+2. In FOSSBilling, edit the server under **System** → **Hosting plans and servers**. Enter the access key ID and secret.
 3. Under **Optional Configuration**, set **Background provisioning** to **Enabled** and save.
 {% /steps %}
 
-FOSSBilling sets up the web, DNS, and mail components enabled on the server and allowed by the hosting plan. It checks the results HestiaCP returns for the required service reloads. If an existing domain component is suspended, FOSSBilling pauses setup so staff can review it in HestiaCP.
+FOSSBilling asks HestiaCP to create the user and set up the domain using HestiaCP's standard domain command. HestiaCP applies the domain services enabled on the server and allowed by the hosting plan.
 
-When the HestiaCP panel itself is behind Nginx, HestiaCP can defer the proxy reload. An order can become **Active** while the proxy reload is still pending. If the new site stays unavailable, check the HestiaCP and Nginx logs for a failed reload.
-
-Once FOSSBilling has confirmed user creation, a retry can finish missing domain components. If the user-create response was lost and the username already exists, the order stays in **Failed setup** for staff review. Verify the user in HestiaCP before retrying. Use the hosting account import option for an existing account you intend to keep.
-
-- If HestiaCP reports a web conflict but lists no web domain, check the server logs and the domain's web directory. Repair the underlying error and move any leftover files or configuration aside after verifying they belong to the failed setup. Retry the order to create the missing web domain.
-- If HestiaCP lists a DNS domain whose creation FOSSBilling could not confirm, verify that BIND serves the exact zone and check its records. Back up the records before removing an incomplete, unused zone, then retry the order. Use the hosting account import option if you intend to keep the existing zone and account.
-- If HestiaCP lists a mail domain whose creation FOSSBilling could not confirm, check its mail configuration, mailboxes, and DKIM keys. For an incomplete, unused mail domain, back up its data before removing that domain and retrying the order. If the mail domain is in use or setup completed and you want to retain it, verify the account in HestiaCP and use the hosting account import option.
+If a request is interrupted or HestiaCP cannot confirm domain setup, the order can go to **Failed setup**. Check that the user and requested domain belong to the order, and finish any missing setup in HestiaCP. Then select **Confirm setup complete** on the order, or on the failed activation item under **Invoices → Failed Items** for paid activation. Cron finishes the original order without repeating the create command. Orders that were already waiting at a web, DNS or mail setup checkpoint can be completed in the same way.
 
 ## Hosting Plans with HestiaCP and FOSSBilling
 

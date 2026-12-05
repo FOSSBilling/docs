@@ -6,7 +6,26 @@ sidebar:
   order: 4
 ---
 
-## Configuring CWP
+## Set up REST API v2
+
+On CWP 2.0 or later, enable [REST API v2](https://docs.control-webpanel.com/docs/developer/api/api-v2) and create a root-owned token with the `accounts:read`, `accounts:write`, and `jobs:read` scopes. Restrict the token to the IP address FOSSBilling connects from.
+
+```sh
+/scripts/cwp_api2_setup
+/scripts/cwp_api2 token create --name FOSSBilling \
+  --owner root --ips FOSSBILLING_IP \
+  --scopes accounts:read,accounts:write,jobs:read
+```
+
+[Add the server in FOSSBilling](/admin-guide/server-managers/#add-a-hosting-server), select **CWP**, and enter the `cwp2_` token in **API Key**. The default API port is `2304`. Use the hostname covered by your CWP server’s TLS certificate.
+
+## Background provisioning
+
+Enable **Background provisioning** in the CWP server settings to queue new hosting and reseller orders for cron. This setting requires a REST API v2 token and is off by default.
+
+FOSSBilling uses CWP’s job status to recover an interrupted create request. After CWP reports success, FOSSBilling checks the account and applies the reseller role if the order requires it. If the job result can no longer be verified, check the account and the job in CWP before approving a retry or confirming setup in FOSSBilling.
+
+## Legacy API key setup
 
 FOSSBilling integrates with CWP (Control-WebPanel) using its API. Here's how to set up the CWP API:
 
@@ -27,9 +46,7 @@ FOSSBilling integrates with CWP (Control-WebPanel) using its API. Here's how to 
 
 For more detail, see the [CWP API documentation](https://docs.control-webpanel.com/docs/developer-tools/api-manager/configuration).
 
-## Adding a CWP Server to FOSSBilling
-
-[Add the server in FOSSBilling](/admin-guide/server-managers/#add-a-hosting-server), select **CWP** as the server manager, and enter the API key you created in CWP.
+[Add the server in FOSSBilling](/admin-guide/server-managers/#add-a-hosting-server), select **CWP**, and enter the key in **API Key**. Orders using a legacy key are provisioned inline.
 
 ## Hosting Plans with CWP and FOSSBilling
 
@@ -37,13 +54,8 @@ For more detail, see the [CWP API documentation](https://docs.control-webpanel.c
 Hosting plan names with spaces (like "Plan 1") won't work correctly. Use names without spaces, like "Plan1".
 {% /aside %}
 
-Because of CWP API limitations, FOSSBilling cannot create hosting packages for you automatically. You need to:
-
-1. Create your hosting plans (packages) directly in CWP first, setting all limits and capabilities there
-2. Create matching plans in FOSSBilling with the **exact same name**
-
-If the names don't match exactly, FOSSBilling won't be able to create accounts with that package.
+Create the package and its limits in CWP, then create a matching hosting plan in FOSSBilling with the exact same name. For reseller hosting, select a reseller package and mark the FOSSBilling product as reseller hosting.
 
 ## Control-Panel Single Sign-On
 
-Opening the hosting control panel for an account requests a single-use CWP login URL through `user_session`. Ensure the API key can use that action. If CWP does not provide a session URL, FOSSBilling falls back to the standard panel URL (`https://your-hostname:2083`), where the client can log in normally.
+Opening the hosting control panel requests a single-use CWP login URL. Legacy keys need access to the `user_session` action. If CWP does not return a session URL, FOSSBilling opens the standard panel at `https://your-hostname:2083`.
