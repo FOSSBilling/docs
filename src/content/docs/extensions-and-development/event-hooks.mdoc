@@ -3,7 +3,7 @@ title: Module Events
 description: Extend FOSSBilling with typed Symfony events and module listeners.
 ---
 
-FOSSBilling dispatches event objects during actions such as client signup, order activation, invoice payment, and cron runs. An active module can subscribe through a public instance method on its `Service` class. Event classes live in the owning module's `Event/` directory and extend `FOSSBilling\Events\Event`.
+FOSSBilling dispatches event objects during actions such as client signup, order activation, invoice payment, and cron runs. An active module can subscribe through a public instance method on its `Service` class. Event classes live in the owning module's `Event/` directory and extend `FOSSBilling\Core\Events\Event`.
 
 If you are building a module, start with [Creating a Module](/extensions-and-development/guides/creating-a-module/). If you are updating an existing extension, see [Migrating to typed events](/maintenance/updating/typed-events/).
 
@@ -52,12 +52,12 @@ Use `#[AsEventListener(priority: 10)]` to run before listeners with the default 
 
 ## Dispatch an event from your module
 
-Create a class extending `FOSSBilling\Events\Event` in your module's `Event/` directory:
+Create a class extending `FOSSBilling\Core\Events\Event` in your module's `Event/` directory:
 
 ```php
 namespace Box\Mod\Example\Event;
 
-final class AfterExampleCompletedEvent extends \FOSSBilling\Events\Event
+final class AfterExampleCompletedEvent extends \FOSSBilling\Core\Events\Event
 {
     public function __construct(public readonly int $recordId)
     {

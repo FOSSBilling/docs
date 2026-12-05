@@ -2,6 +2,8 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import markdoc from '@astrojs/markdoc';
+import { cloudflare } from '@cloudflare/vite-plugin';
+import markdocContentPathContainment from './src/integrations/markdoc-partials.ts';
 
 // https://astro.build/config
 export default defineConfig({
@@ -9,30 +11,45 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'FOSSBilling Docs',
-      description:
-        'Official FOSSBilling documentation for installation, maintenance, customization, and development.',
+      description: 'Official FOSSBilling documentation.',
+      disable404Route: true,
+      head: [
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'shortcut icon',
+            href: '/favicon-dark.svg',
+            type: 'image/svg+xml',
+            media: '(prefers-color-scheme: dark)',
+          },
+        },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'apple-touch-icon',
+            href: '/apple-touch-icon.png',
+            sizes: '180x180',
+          },
+        },
+      ],
       logo: {
-        light: './src/assets/logo-black.svg',
-        dark: './src/assets/logo-white.svg',
+        light: './src/assets/logo-light.svg',
+        dark: './src/assets/logo-dark.svg',
         alt: 'FOSSBilling',
         replacesTitle: true,
       },
       customCss: ['./src/styles/fossbilling.css'],
       components: {
-        Header: './src/components/starlight/Header.astro',
+        SiteTitle: './src/components/starlight/SiteTitle.astro',
       },
       tableOfContents: {
-        minHeadingLevel: 2,
         maxHeadingLevel: 4,
       },
       editLink: {
         baseUrl: 'https://github.com/FOSSBilling/docs/edit/main/',
       },
       sidebar: [
-        {
-          label: 'Introduction',
-          slug: '',
-        },
+        'index',
         {
           label: 'Getting Started',
           items: [{ autogenerate: { directory: 'getting-started' } }],
@@ -48,30 +65,18 @@ export default defineConfig({
               label: 'Configuration',
               slug: 'admin-guide/config',
             },
-            {
-              label: 'Company Information',
-              slug: 'admin-guide/company',
-            },
-            {
-              label: 'Email Templates',
-              slug: 'admin-guide/email-templates',
-            },
+            'admin-guide/company',
+            'admin-guide/email-templates',
             {
               label: 'Anti-Spam',
               slug: 'admin-guide/anti-spam',
             },
-            {
-              label: 'Localization',
-              slug: 'admin-guide/localization',
-            },
+            'admin-guide/localization',
             {
               label: 'Invoice PDFs',
               slug: 'admin-guide/invoice-pdf',
             },
-            {
-              label: 'Custom Payment Gateway',
-              slug: 'admin-guide/custom-payment-gateway',
-            },
+            'admin-guide/custom-payment-gateway',
             {
               label: 'Product Types',
               collapsed: true,
@@ -108,21 +113,34 @@ export default defineConfig({
               slug: 'extensions-and-development/extensions',
             },
             {
-              label: 'API Reference',
-              slug: 'extensions-and-development/api',
+              label: 'API',
+              collapsed: true,
+              items: [
+                {
+                  label: 'API Reference',
+                  slug: 'extensions-and-development/api',
+                },
+                {
+                  label: 'Guest API',
+                  items: [
+                    {
+                      label: 'Domains & Currency',
+                      slug: 'extensions-and-development/api/guest/domains-currency',
+                    },
+                    {
+                      label: 'Products',
+                      slug: 'extensions-and-development/api/guest/products',
+                    },
+                  ],
+                },
+                {
+                  label: 'JavaScript Wrapper',
+                  slug: 'extensions-and-development/api/javascript',
+                },
+              ],
             },
-            {
-              label: 'JavaScript Wrapper',
-              slug: 'extensions-and-development/javascript',
-            },
-            {
-              label: 'Module Events',
-              slug: 'extensions-and-development/event-hooks',
-            },
-            {
-              label: 'Twig Filters & Functions',
-              slug: 'extensions-and-development/twig-filters',
-            },
+            'extensions-and-development/event-hooks',
+            'extensions-and-development/twig-filters',
             {
               label: 'File Structure',
               slug: 'extensions-and-development/file-structure',
@@ -158,8 +176,15 @@ export default defineConfig({
         },
       ],
       lastUpdated: true,
-      pagination: true,
     }),
     markdoc(),
   ],
+  vite: {
+    plugins: [
+      markdocContentPathContainment(
+        new URL('./src/content/docs/', import.meta.url),
+      ),
+      cloudflare(),
+    ],
+  },
 });

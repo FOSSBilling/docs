@@ -14,7 +14,9 @@ In FOSSBilling, open **System → Hosting plans and servers** and select **Plesk
 
 FOSSBilling checks the HTTPS connection, administrator access, and the read operations needed for recovery when you enable background provisioning or change its connection settings. **Update and Test Connection** repeats those checks for an enabled server.
 
-Customer subscriptions use the configured hosting IP and the Plesk plan named by the FOSSBilling hosting package. FOSSBilling creates a plan under each reseller using the package’s limits and permissions. It uses a free dedicated IP if one is available and falls back to the configured hosting IP. A queued attempt keeps the chosen IP across retries.
+Customer subscriptions use the configured hosting IP and the Plesk plan named by the FOSSBilling hosting package. Package changes update the settings on the existing subscription. To change its assigned plan, use Plesk.
+
+FOSSBilling creates a plan under each reseller using the package’s limits and permissions. It uses a free dedicated IP if one is available and falls back to the configured hosting IP. A queued attempt keeps the chosen IP across retries.
 
 ## Recovering a partial subscription
 

@@ -8,7 +8,7 @@ sidebar:
     text: New
 ---
 
-The 0.8.0 release includes significant database, structural, and frontend changes. Read every section below before upgrading.
+The 0.8.0 release includes significant database, structural, and frontend changes. Read every section below before upgrading from 0.7.x. When updating within 0.8.x, review the sections for releases newer than your installed version.
 
 {% aside type="caution" %}
 **Review custom themes and modules carefully.** 0.8.0 removes jQuery, switches from Webpack Encore to esbuild, replaces the routing layer with Symfony HttpKernel, and introduces multiple Twig filter removals and renames. Custom code that depends on the old infrastructure will break.
@@ -134,15 +134,9 @@ jQuery has been removed from both bundled themes. All admin and client templates
 
 ### JavaScript API Wrapper
 
-The JS API wrapper has been rewritten and moved from `library/Api/API.js` to `frontend/core/api.js`. The browser call pattern (`API.admin.post`, `API.client.get`, `API.guest.get`, etc.) remains compatible, and the related Twig helpers (`fb_api_form`, `fb_api_link`) are still available, but the internal implementation is entirely new.
+Use `FOSSBilling.api` in browser calls. For example, change `API.admin.post(...)` to `FOSSBilling.api.admin.post(...)`. The `fb_api_form()` and `fb_api_link()` Twig helpers are still available.
 
-Load it with:
-```twig
-{{ 'js/fossbilling.js' | public_asset_url | script_tag }}
-{{ 'js/api.js' | public_asset_url | script_tag }}
-```
-
-The old `library_url` filter used for `{{ "Api/API.js" | library_url | script_tag }}` has been removed.
+Replace the old `Api/API.js` import that uses `library_url` with the [wrapper setup for custom layouts](/extensions-and-development/api/javascript/#importing-the-wrapper).
 
 ### Frontend Directory Structure
 
@@ -371,14 +365,12 @@ Gravatar has been removed. User avatars are now generated locally using DiceBear
 
 The new [Antispam module](/admin-guide/anti-spam/) enables honeypot spam prevention by default for supported forms such as signup. If you have custom signup or public submission forms, use the `antispam_honeypot` function to include honeypot fields:
 
-```twig
-{% set honeypot = antispam_honeypot() %\}
-{% if honeypot.enabled %\}
+```twig {% process=false %}
+{% set honeypot = antispam_honeypot() %}
+{% if honeypot.enabled %}
   <input type="text" name="{{ honeypot.field }}" value="" tabindex="-1" autocomplete="off">
-{% endif %\}
+{% endif %}
 ```
-
-Remove the backslash (`\`) from the closing `%}` in your template when copying the snippet above.
 
 ## Rate Limiter
 
@@ -405,7 +397,7 @@ Invoice hashes now expire after a configurable number of days. The new `invoice_
 
 The `guest/cron/run` endpoint now requires a `hash` parameter to prevent unauthorized triggering. One is automatically generated if guest cron is enabled but no hash has been configured.
 
-The hash is displayed in **System → Cron** and can be regenerated from the admin interface. If you use the guest cron URL externally, append `?hash=...` — the old unauthenticated URL now returns a 403 error.
+If you use an external scheduler, replace the old URL with the full [Guest Cron URL](/getting-started/installation/#guest-cron-endpoint) shown in Scheduled Tasks. Requests using the old unauthenticated URL return HTTP 403.
 
 ## Email Template Validation (0.8.2)
 
@@ -435,23 +427,10 @@ Login forms now include widget slots that extensions can use to inject alerts, b
 ## Email Templates
 
 {% aside type="caution" %}
-**Custom email templates must be updated.** The email Twig environment now runs inside a sandbox that restricts allowed tags, filters, functions, and globals. Any template that used filters that were removed or renamed, the `{% set %}` tag, the `api_admin` / `api_client` globals, or `{{ guest.method() }}` calls will fail to render and block email delivery.
+**Review custom email templates.** FOSSBilling 0.8.0 introduced a restricted Twig sandbox. Replace [removed or renamed filters](#twig-filter-changes), old `api_admin` and `api_client` globals, and guest method calls. For example, change `guest.system_company()` to `guest.system_company`. Render errors can block email delivery.
 {% /aside %}
 
-### File-backed Defaults
-
-In the email template editor, three states are now shown: customized, file-backed default, and no file-backed default. Admins can reset a customized template back to its file-backed default.
-
-### Sandbox Policy
-
-The set of tags, filters, functions, and globals allowed in email templates is summarized below:
-
-| Category | Allowed |
-|----------|---------|
-| **Tags** | `if`, `for`, `block`, `apply` |
-| **Filters** | `escape`/`e`, `default`, `title`, `length`, `date`, `format_currency`, `format_date`, `format_datetime`, `format_number`, `format_time`, `currency_name`, `currency_symbol`, `country_name`, `url`, `daysleft`, `trans`, `period_title`, `markdown_to_html` |
-| **Functions** | `country_names` |
-| **Globals** | `guest` *(only `guest.system_company` is exposed)*, `default_currency`, `FOSSBillingVersion` |
+The original 0.8.0 sandbox blocked `{% set %}`. Later releases restored it. See [Email Templates](/admin-guide/email-templates/) for the current sandbox rules and how to preview or reset a template.
 
 ## Public Ticket Unification (0.8.3)
 
@@ -534,7 +513,7 @@ const token = document.cookie.match(/csrf_token=([^;]*)/)?.[1] || '';
 const token = document.cookie.match(/fossbilling_csrf=([^;]*)/)?.[1] || '';
 ```
 
-The bundled JavaScript API wrapper (`js/api.js`) already handles the new name, so themes using `API.*` or `fb_api_form`/`fb_api_link` require no change. The old names are no longer set after the upgrade.
+The bundled JavaScript API wrapper (`js/api.js`) reads the renamed CSRF cookie automatically. After the upgrade, FOSSBilling sets cookies using the new names.
 
 ### Security
 
@@ -549,6 +528,56 @@ The bundled JavaScript API wrapper (`js/api.js`) already handles the new name, s
 
 - Staff and client listing responses no longer include password hashes or API tokens.
 - Payment gateway and domain registrar secrets are now masked in API responses and admin forms. Admins see a "Configured" badge instead of the raw value, and leaving a field blank preserves the existing secret.
+
+## Escaping, Cron & Payment Hardening (0.8.8)
+
+{% aside type="caution" %}
+**0.8.8 is a security release** hardening payment handling, checkout, and session management. Update as soon as possible.
+{% /aside %}
+
+### Breaking: Stored Escaping
+
+Stored values are no longer HTML-escaped before saving; escaping now happens at the rendering boundary, and a database patch repairs rows that were previously stored double-escaped. If your custom themes or modules pre-escape output or rely on stored escaped values, verify their rendering after updating.
+
+### Cron Entry Point Now CLI-Only
+
+The `cron.php` entry point now runs only from the command line. If you previously triggered it over HTTP, switch to a [local cron job](/getting-started/installation/#local-cron-job) or the [hash-protected guest cron endpoint](/getting-started/installation/#guest-cron-endpoint).
+
+### Sessions
+
+Admin and client sessions are now invalidated when API tokens are rotated, matching the existing password-change behavior.
+
+### Payment Gateway Hardening
+
+PayPal notifications are bound to their invoice with signed callback URLs, Stripe redirect PaymentIntents are verified for ownership and currency before applying, PayPal IPN currencies are validated, and gateway cancellations are restricted to the stored subscription. This is transparent unless you maintain a custom payment gateway — test payments, refunds, and cancellations after updating.
+
+### Addon Quantity Selection
+
+Addons now support quantity selection: the requested quantity is validated against the addon's flag and stored on the addon order, with an order-form quantity input and admin toggles. Review addon configurations after updating if you sell quantity-based addons.
+
+## Authentication, API & Payment Hardening (0.8.9)
+
+0.8.9 includes security fixes; update as soon as possible. Review these compatibility changes if you maintain custom themes, modules, or integrations.
+
+### API Error Statuses
+
+Some API errors that previously returned HTTP `200` now use an error status. Update integrations to read the JSON error body on non-2xx responses and continue checking `error` on HTTP `200`. See the [API reference](/extensions-and-development/api/#http-status-and-error-handling) for the status mapping.
+
+### Guest Authentication and Cart Requests
+
+Serve custom login, signup, and cart forms from the FOSSBilling origin, including forms in order buttons and embeds. Send login and signup requests by POST. The [JavaScript wrapper](/extensions-and-development/api/javascript/#csrf-tokens) adds the session's CSRF token to same-origin browser requests. For raw requests, follow the [API reference's endpoint and token requirements](/extensions-and-development/api/#guest-authentication-and-cart-calls).
+
+### Payment Returns
+
+Use the gateway-injected `return_url`, `cancel_url`, and `thankyou_url`, which now route through `/invoice/payment-return` to fixed invoice destinations. The legacy `restore_token` session restoration flow is removed, and PayPal returns use browser redirects. Update custom adapters that depend on the old flow; payment verification still belongs in the server-side callback. See the [gateway guide](/extensions-and-development/guides/creating-a-payment-gateway/#browser-returns).
+
+### Invoice PDFs and Settings
+
+Dompdf no longer fetches remote assets directly. Update custom PDF templates that use remote assets and test your company logo. See [Logos and Remote Assets](/admin-guide/invoice-pdf/#logos-and-remote-assets) for supported sources and template variables.
+
+Reading extension or theme settings no longer saves them; custom code must save changes explicitly. Guest extension settings expose only public settings of core or active modules. Custom theme settings forms must POST a `CSRFToken` field and require the `theme.manage_settings` permission. Custom admin templates must render ticket notes as plain text.
+
+Complete [update finalization](/maintenance/updating/#update-finalization) to apply database repairs and category priority backfills. Test custom authentication, cart, payment return, and PDF flows after updating.
 
 ## Deprecations & Removals (Summary)
 
