@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@cloudflare/vite-plugin": "2.0.0-rc.9",
+    "@cloudflare/vite-plugin": "2.0.0-rc.10",
     "cf": "1.0.0",
     "prettier": "3.10.2",
     "prettier-plugin-astro": "1.1.2",
